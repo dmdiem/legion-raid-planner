@@ -238,11 +238,14 @@ function drawSheet(){
     return`<div class="srow${!running?"":si===sn?" now":si<sn?" past":""}" data-s="${si}"><div class="shead" style="background:${el[1]}"><b>${si+1}</b><span>${el[0]}</span></div>`+st.map((p,pi)=>{
       const who=p[2].filter(([c,sh])=>p[0]==="H"||sh>=.3).map(([c])=>c);
       const sk=p[3].split(" ").filter(Boolean),by=new Map();
-      for(const u of sk){if(!by.has(u[0]))by.set(u[0],[]);by.get(u[0]).push(NAME[u[1]])}
+      // Origin locks you in its animation, so each champ presses everything else first and Origin last.
+      const ORD={M:0,B:1,A:2,O:3};
+      for(const u of sk.slice().sort((x,y)=>ORD[x[1]]-ORD[y[1]])){if(!by.has(u[0]))by.set(u[0],[]);by.get(u[0]).push(NAME[u[1]])}
       // One line per champ in the order they go in, with "then swap to" between them.
       const act=p[0]==="H"?"Hunt":"DPS";
       const list=p[2].length>1||sk.length?p[2].map(([c,sh,extra],k)=>{const v=by.get(String(c))||[],end=k===p[2].length-1||sh>=.3;
-        const t=end?(v.length?`${v.join(" + ")}, then ${act}`:act):(v.length?v.join(" + "):act);
+        const j=v.length>1&&v[v.length-1]==="Origin"?v.slice(0,-1).join(" + ")+", then Origin":v.join(" + ");
+        const t=end?(v.length?`${j}, then ${act}`:act):(v.length?j:act);
         return`<li>${chip(c)}<span>${t}${extra?` ${extra}`:""}</span></li>`}).join('<li class="then">then swap to</li>'):"";
       const note=NOTE[si*5+pi];
       const i=si*5+pi;
