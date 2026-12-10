@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>5-champ raid rotation</title>
-<meta name="claude:search" content="A one-screen, scroll-driven cheat sheet and planner for a five-champion Legion Champion Raid rotation in MapleStory. It shows a timeline of each champion's field time and skill uses across six stages, checks every skill against its cooldown, and lets you change phase lengths to see what breaks. The default view is a grid of big cards, one per phase, showing who is on the field, which side the boss is on, and which skills to press. It also has a play-along card and the older four-champion rotation for comparison.">
+<meta name="claude:search" content="A one-screen, scroll-driven cheat sheet for a five-champion Legion Champion Raid rotation in MapleStory. It lays out six stages, one row each, showing who is on the field and which skills to press. The default view is a grid of big cards, one per phase, showing who is on the field, which side the boss is on, and which skills to press. It also has a strongest-to-weakest champ ranking and the older four-champion rotation for comparison.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +13,7 @@
    PICTURE the full-width timeline: element-coloured phase strip, five champ rows with field time and skill marks, cooldown clashes ringed red
    COLOUR white ground, deep plum ink, element greens/blues/reds for stages, five champ colours, red for clashes; night is plum-black
    TYPE Baloo 2 for titles and chips, Nunito for text
-   LAYOUT title + tabs on top; timeline full width; play-along card beside the meters and sliders; stage lists in a grid below; phone stacks */
+   LAYOUT title + tabs on top; the cheat sheet grid full width, one row per stage; phone stacks */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16101c);--ink:light-dark(#2a1733,#f1e8f5);--mut:light-dark(#6f5d78,#b6a5bf);--line:light-dark(#e8dfee,#33273c);--panel:light-dark(#f7f2fa,#201828);--poison:#3ba55c;--ice:#3b82f6;--fire:#e53e3e;--bad:#e0245e;--c1:#f2a516;--c2:#8b5cf6;--c3:#14a3a3;--c4:#9aa3ad;--c5:#ec5fa5}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -123,7 +123,6 @@ input[type=range]{width:100%;accent-color:var(--c2);height:44px}
     </div>
     <div class="tabs" role="tablist">
       <button role="tab" id="tab-sheet" aria-selected="true">Cheat sheet</button>
-      <button role="tab" id="tab-new" aria-selected="false">Planner</button>
       <button role="tab" id="tab-champs" aria-selected="false">Your champs</button>
       <button role="tab" id="tab-old" aria-selected="false">4 champs (70k tech)</button>
     </div>
@@ -137,36 +136,6 @@ input[type=range]{width:100%;accent-color:var(--c2);height:44px}
     <div id="champRows" class="crows"></div>
     <p class="note" id="champMsg"></p>
     <p class="note">Your ranking is saved in this browser.</p>
-  </div>
-
-  <div id="newView" hidden>
-    <div class="scroll"><div class="tl" id="tl"></div></div>
-    <div class="key">
-      <span><b>O</b> Origin, 6 min</span><span><b>A</b> Ascent, 3 min</span><span><b>B</b> Burst, 2 min</span><span><b>M</b> Mini, 1 min (shares a timer with Burst)</span><span>Bars show time on the field. Red marks are used before the skill is back.</span>
-    </div>
-
-    <div class="grid2">
-      <div class="card now" aria-live="polite">
-        <h2>Play along</h2>
-        <div class="where" id="where"></div>
-        <div class="step" id="step"></div>
-        <div class="nav">
-          <button class="btn ghost" id="prev">Back</button>
-          <button class="btn" id="next">Next phase</button>
-          <button class="btn ghost" id="restart">Restart</button>
-        </div>
-        <p class="note">Arrow keys also move between phases.</p>
-      </div>
-      <div class="card">
-        <h2>Field time</h2>
-        <div class="meters" id="meters"></div>
-        <h3 style="margin-top:18px">Seconds per phase</h3>
-        <div id="sliders"></div>
-        <button class="btn ghost" id="reset" style="margin-top:6px">Reset timings</button>
-        <ul class="issues" id="issues"></ul>
-      </div>
-    </div>
-    <p class="note">Phase lengths come from a recorded run (stage 5 is the slow one). Each phase loses about 2.5s before the field clock starts, so a champ gets about 2:15 of real time. Energy starts at 50%, drains about 1% a second on the field and refills about 0.25% a second on the bench.</p>
   </div>
 
   <div id="oldView" hidden>
@@ -204,12 +173,11 @@ const OLD=[
  [["H","{3} Hunt, Origin near timeout"],["B","Left: {1} Burst"],["H","{2} Hunt + {2} Ascent"],["B","Right: {4} Burst, timeout to {1}, burst with Origin (use Ascent if available)"],["H","Hunt with your {1} after Origin and use {2} for the remaining time"]]
 ];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let secs=store.get("raid7-secs",DEF.slice());
-if(!Array.isArray(secs)||secs.length!==6)secs=DEF.slice();
+const secs=DEF.slice();
 // The cheat sheet only follows along (wheel steps, fading, outline) after Start is pressed.
 let running=false;
 let cur=0,view=store.get("raid6-view","sheet");
-if(!["sheet","new","old","champs"].includes(view))view="sheet";
+if(!["sheet","old","champs"].includes(view))view="sheet";
 const $=id=>document.getElementById(id);
 // Plan numbers are roles: 1 strongest, 2 and 5 next, 3 weaker on bosses, 4 weakest late. Ranks map onto them.
 const ROLE_BY_RANK=[1,2,5,3,4];
@@ -257,42 +225,11 @@ function plan(){
   return{phases,field,uses,issues,total:t};
 }
 
-function drawTimeline(P){
-  const T=P.total,pc=x=>`${(x/T*100).toFixed(3)}%`;
-  let h=`<div class="strip">`+P.phases.map((p,i)=>`<button class="ph ${p.k}${i===cur?" cur":""}" data-i="${i}" style="width:${pc(p.d)};background:${EL[p.si%3][1]}" title="Stage ${p.si+1}, phase ${p.pi+1}">${p.k}</button>`).join("")+`</div>`;
-  for(const c of[1,2,3,4,5]){
-    h+=`<div class="row"><span class="lab">${chip(c)}</span>`;
-    for(const p of P.phases)for(const g of p.segs)if(g.c===c)h+=`<span class="seg" style="left:${pc(g.a)};width:${pc(g.len)};background:var(--c${c})"></span>`;
-    const mine=P.uses.filter(u=>u.c===c),seen={};
-    for(const u of mine){const k=u.t.toFixed(1),n=seen[k]=(seen[k]||0)+1;
-      h+=`<span class="mk${u.bad?" bad":""}" style="left:calc(${pc(u.t)} + ${(n-1)*20}px)" title="${NAME[u.s]} at ${fmt(u.t)}">${u.s}</span>`}
-    h+=`</div>`;
-  }
-  let tk="";for(let m=0;m*60<=T+1;m++)tk+=`<span style="left:${pc(Math.min(m*60,T))}">${m}:00</span>`;
-  const p=P.phases[cur];
-  h+=`<div class="ticks">${tk}</div><div class="cursor" style="left:calc(44px + (100% - 44px) * ${(p.a+p.d/2)/T})"></div>`;
-  $("tl").innerHTML=h;
-}
-
-function drawSide(P){
-  $("meters").innerHTML=[1,2,3,4,5].map(c=>{const v=P.field[c],bad=v>LIMIT+.5;
-    return`<div class="meter">${chip(c)}<div class="bar"><i style="width:${Math.min(100,v/LIMIT*100)}%;background:${bad?"var(--bad)":`var(--c${c})`}"></i></div><b class="${bad?"bad":""}">${fmt(v)} / ${fmt(LIMIT)}</b></div>`}).join("");
-  $("issues").innerHTML=P.issues.length?P.issues.map(x=>`<li>${chip(x.c)} ${x.txt}</li>`).join(""):`<li class="ok">Every skill is off cooldown when it's used, no champ runs out of time, and every boss gets a rested champ.</li>`;
-  P.phases.forEach((p,i)=>{const o=$("o"+p.si);if(o)o.value=`${secs[p.si]}s`});
-}
-
-function drawNow(P){
-  const p=P.phases[cur],el=EL[p.si%3];
-  $("where").innerHTML=`<span class="pill" style="background:${el[1]}">Stage ${p.si+1} · ${el[0]}</span><span>${p.k==="H"?"Hunting":`Boss${SIDE[p.si*5+p.pi]?` (${SIDE[p.si*5+p.pi]})`:""}`}, phase ${p.pi+1} of ${NEW[p.si].length}</span><span>about ${fmt(p.a)}</span>${p.en!=null?`<span>energy about ${Math.round(p.en/10)}%</span>`:""}`;
-  $("step").innerHTML=chips(p.text);
-  $("prev").disabled=cur===0;$("next").disabled=cur===P.phases.length-1;
-}
-
 function drawStages(){
-  const data=view==="new"?NEW:OLD;
+  const data=OLD;
   $("stages").innerHTML=data.map((st,si)=>{const el=EL[si%3];
-    return`<section class="stage"><header style="background:${el[1]}"><h3>Stage ${si+1}</h3><span>${el[0]}${view==="new"?` · ${secs[si]}s phases`:""}</span></header><ol>`+
-    st.map((p,pi)=>{const i=si*5+pi;return`<li data-i="${i}" class="${view==="new"&&i===cur?"cur":""}"><span class="kind">${p[0]==="H"?"Hunt":"Boss"}${p[0]==="B"&&view==="new"&&SIDE[i]?`<br>${SIDE[i]}`:""}</span><span>${chips(p[1],view==="old")}</span></li>`}).join("")+`</ol></section>`}).join("");
+    return`<section class="stage"><header style="background:${el[1]}"><h3>Stage ${si+1}</h3><span>${el[0]}</span></header><ol>`+
+    st.map((p,pi)=>{const i=si*5+pi;return`<li data-i="${i}" ><span class="kind">${p[0]==="H"?"Hunt":"Boss"}</span><span>${chips(p[1],view==="old")}</span></li>`}).join("")+`</ol></section>`}).join("");
 }
 
 function drawSheet(){
@@ -316,36 +253,24 @@ function drawChamps(){
   $("champRows").innerHTML=[1,2,3,4,5].map(s=>`<div class="crow"><label for="rk${s}"><b>Champ ${s}</b></label><span class="face" style="background:var(--c${s})">${s}</span><select id="rk${s}" data-s="${s}">${RANKS.map((r,i)=>`<option value="${i+1}"${champs.rank[s-1]===i+1?" selected":""}>${r}</option>`).join("")}</select></div>`).join("");
   const dup=new Set(champs.rank).size!==5;
   $("champMsg").className=dup?"note bad":"note";
-  $("champMsg").textContent=dup?"Two champs have the same rank. Give each one a different rank and the plan updates.":"The cheat sheet and planner use this ranking.";
+  $("champMsg").textContent=dup?"Two champs have the same rank. Give each one a different rank and the plan updates.":"The cheat sheet uses this ranking.";
 }
 
 function render(){
-  const isNew=view==="new",isSheet=view==="sheet",isCh=view==="champs";
-  $("champsView").hidden=!isCh;$("tab-champs").setAttribute("aria-selected",isCh);$("sheetBar").hidden=!isSheet;
-  if(isCh){$("sheet").hidden=true;$("stages").hidden=true;$("newView").hidden=true;$("oldView").hidden=true;["tab-sheet","tab-new","tab-old"].forEach(id=>$(id).setAttribute("aria-selected",false));drawChamps();return}
-  $("stages").hidden=false;
-  $("sheet").hidden=!isSheet;$("stages").hidden=isSheet;$("tab-sheet").setAttribute("aria-selected",isSheet);
-  if(isSheet){$("newView").hidden=true;$("oldView").hidden=true;$("tab-new").setAttribute("aria-selected",false);$("tab-old").setAttribute("aria-selected",false);drawSheet();const p=NEW.flat()[cur];$("nowTxt").textContent=running?`Now: stage ${Math.floor(cur/5)+1} of ${NEW.length}. Scroll to move stage by stage.`:"Press Start when the raid begins, then scroll to move stage by stage.";$("startBtn").textContent=running?"Stop":"Start";$("restart2").hidden=!running;return}
-  $("newView").hidden=!isNew;$("oldView").hidden=isNew;
-  $("tab-new").setAttribute("aria-selected",isNew);$("tab-old").setAttribute("aria-selected",!isNew);
-  if(isNew){const P=plan();drawTimeline(P);drawSide(P);drawNow(P)}
-  drawStages();
+  const isSheet=view==="sheet",isCh=view==="champs",isOld=view==="old";
+  $("sheet").hidden=!isSheet;$("sheetBar").hidden=!isSheet;$("champsView").hidden=!isCh;$("oldView").hidden=!isOld;$("stages").hidden=!isOld;
+  $("tab-sheet").setAttribute("aria-selected",isSheet);$("tab-champs").setAttribute("aria-selected",isCh);$("tab-old").setAttribute("aria-selected",isOld);
+  if(isCh)drawChamps();
+  if(isOld)drawStages();
+  if(isSheet){drawSheet();$("nowTxt").textContent=running?`Now: stage ${Math.floor(cur/5)+1} of ${NEW.length}. Scroll to move stage by stage.`:"Press Start when the raid begins, then scroll to move stage by stage.";$("startBtn").textContent=running?"Stop":"Start";$("restart2").hidden=!running}
 }
 
-$("sliders").innerHTML=secs.map((v,i)=>`<div class="sl"><label for="s${i}">Stage ${i+1}</label><input type="range" id="s${i}" min="8" max="60" step="1" value="${v}"><output id="o${i}">${v}s</output></div>`).join("");
-secs.forEach((v,i)=>$("s"+i).addEventListener("input",e=>{secs[i]=+e.target.value;store.set("raid7-secs",secs);render()}));
-$("reset").addEventListener("click",()=>{secs=DEF.slice();secs.forEach((v,i)=>$("s"+i).value=v);store.set("raid7-secs",secs);render()});
 const NPH=NEW.reduce((n,st)=>n+st.length,0);
 const go=i=>{cur=Math.max(0,Math.min(NPH-1,i));render()};
-$("prev").addEventListener("click",()=>go(cur-1));
-$("next").addEventListener("click",()=>go(cur+1));
-$("restart").addEventListener("click",()=>go(0));
-$("tl").addEventListener("click",e=>{const b=e.target.closest(".ph");if(b)go(+b.dataset.i)});
-$("stages").addEventListener("click",e=>{const li=e.target.closest("li");if(li&&view==="new")go(+li.dataset.i)});
 const show=()=>{const c=document.querySelector(".srow.now");if(c)c.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
-// On the cheat sheet one step is a whole stage; in the planner it is one phase.
-const step=d=>{if(view==="sheet"){go(Math.max(0,Math.min(NEW.length-1,Math.floor(cur/5)+d))*5);show()}else go(cur+d)};
-document.addEventListener("keydown",e=>{if(!(view==="new"||view==="sheet"&&running)||/INPUT|SELECT/.test(e.target.tagName))return;
+// One step is a whole stage.
+const step=d=>{go(Math.max(0,Math.min(NEW.length-1,Math.floor(cur/5)+d))*5);show()};
+document.addEventListener("keydown",e=>{if(!(view==="sheet"&&running)||/INPUT|SELECT/.test(e.target.tagName))return;
   if(e.key==="ArrowRight"||e.key==="ArrowDown"||e.key===" "){e.preventDefault();step(1)}
   if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();step(-1)}});
 // On the cheat sheet the mouse wheel moves one stage per notch.
@@ -362,9 +287,10 @@ $("champRows").addEventListener("change",e=>{const s=+e.target.dataset.s;if(s){c
 
 const setView=v=>{view=v;store.set("raid6-view",v);render()};
 $("tab-sheet").addEventListener("click",()=>setView("sheet"));
-$("tab-new").addEventListener("click",()=>setView("new"));
 $("tab-old").addEventListener("click",()=>setView("old"));
 render();
+// Checks for whoever edits the plan: cooldowns, Ascent outside Burst windows, field time and energy, printed to the console.
+{const P=plan();if(P.issues.length)console.warn("Raid plan checks:\n"+P.issues.map(x=>`champ ${x.c}: ${x.txt}`).join("\n"));else console.info("Raid plan checks passed",P.field);window.raidPlan=P}
 }
 </script>
 </body>
