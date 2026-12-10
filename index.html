@@ -192,9 +192,9 @@ const NEW=[
  [["H","{4} Ascent + Hunt",[[4,1]],"4A"],["B","{4} Mini and DPS",[[4,1]],"4M"],["H","{4} Origin + Hunt",[[4,1]],"4O"],["B","{4} DPS",[[4,1]],""],["H","{4} Hunt",[[4,1]],""]],
  [["B","{2} Origin + {2} Burst and DPS",[[2,1]],"2O 2B"],["H","{3} Mini + Hunt",[[3,1]],"3M"],["B","{5} Origin + {5} Burst and DPS",[[5,1]],"5O 5B"],["H","{2} Ascent + Hunt",[[2,1]],"2A"],["B","{5} Ascent and DPS",[[5,1]],"5A"]],
  [["H","{3} Origin + {3} Ascent, Hunt",[[3,1]],"3O 3A"],["B","{3} Burst, switch to {5}: DPS",[[3,.2],[5,.8]],"3B"],["H","{4} Burst + Hunt",[[4,1]],"4B"],["B","{2} Burst and DPS",[[2,1]],"2B"],["H","{1} Origin, then {4} hunts until it runs out",[[1,.25],[4,.75]],"1O"]],
- [["B","{1} Ascent + Burst and DPS",[[1,1]],"1A 1B"],["H","{3} Hunt",[[3,1]],""],["B","{5} Mini and DPS",[[5,1]],"5M"],["H","{5} Ascent + Hunt",[[5,1]],"5A"],["B","{2} Ascent + {2} Burst, switch to {3}: Ascent + Burst and DPS",[[2,.2],[3,.8]],"2A 2B 3A 3B"]],
- [["H","{4} Origin, then Hunt until it runs out, then {3}",[[4,.75],[3,.25]],"4O"],["B","{5} Burst, switch to {1}: DPS",[[5,.15],[1,.85]],"5B"],["H","{5} then {3} Hunt. {1} rests for stage 6.",[[5,.6],[3,.4]],""],["B","{5} Origin, switch to {2}: Origin + Burst and DPS",[[5,.15],[2,.85]],"5O 2O 2B"],["H","{2} Hunt",[[2,1]],""]],
- [["B","{3} Origin + {3} Burst and runs out, switch to {1}: Origin + Ascent + Burst and DPS the whole fight",[[3,.15],[1,.85]],"3O 3B 1O 1A 1B"],["H","Anyone with time left",[],""],["B","Anyone with time left",[],""],["H","Anyone with time left",[],""],["B","Anyone with time left",[],""]]
+ [["B","{1} Burst and DPS",[[1,1]],"1B"],["H","{3} Hunt",[[3,1]],""],["B","{5} Mini and DPS",[[5,1]],"5M"],["H","{5} Ascent + Hunt",[[5,1]],"5A"],["B","{2} Burst, switch to {3}: Burst and DPS",[[2,.2],[3,.8]],"2B 3B"]],
+ [["H","{4} Origin, then Hunt until it runs out, then {3}",[[4,.75],[3,.25]],"4O"],["B","{1} Ascent and DPS",[[1,1]],"1A"],["H","{5} Hunt, then {3}: Ascent + Hunt. {1} rests for stage 6.",[[5,.6],[3,.4]],"3A"],["B","{5} Origin + Burst, switch to {2}: Origin + Burst and DPS",[[5,.15],[2,.85]],"5O 5B 2O 2B"],["H","{2} Ascent + Hunt",[[2,1]],"2A"]],
+ [["B","{3} Origin + {3} Burst and runs out, switch to {1}: Origin + Burst and DPS the whole fight",[[3,.15],[1,.85]],"3O 3B 1O 1B"],["H","Anyone with time left",[],""],["B","Anyone with time left",[],""],["H","Anyone with time left",[],""],["B","Anyone with time left",[],""]]
 ];
 const OLD=[
  [["H","{1} Ascent + {2} Ascent"],["B","Left: {3} Mini"],["H","{3} Origin"],["B","Right: {3} Use Burst Buffs and DPS"],["H","{3} Ascent"]],
@@ -243,6 +243,8 @@ function plan(){
     if(prev!=null&&u.t-prev.t<CD[prev.s]-.01){u.bad=true;issues.push({c:u.c,txt:`${NAME[u.s]} at ${fmt(u.t)}, but it's back at ${fmt(prev.t+CD[prev.s])}${prev.s!==u.s?` (the ${NAME[prev.s]} at ${fmt(prev.t)} holds it back)`:""}`})}
     last[key]={t:u.t,s:u.s};
   }
+  // Ascent ignores damage multipliers, so it is wasted in a phase where anyone Bursts.
+  for(const p of phases){const us=uses.filter(u=>u.i===phases.indexOf(p));if(us.some(u=>u.s==="B"))for(const u of us.filter(u=>u.s==="A")){u.bad=true;issues.push({c:u.c,txt:`Ascent on the stage ${p.si+1} ${p.k==="H"?"hunt":"boss"} at ${fmt(u.t)} lands in a Burst window, where it doesn't gain from the multipliers`})}}
   for(const c in field)if(field[c]>LIMIT+.5)issues.push({c,txt:`needs ${Math.round(field[c])}s on the field, about ${Math.round(field[c]-LIMIT)}s more than it has`});
   // Energy: walk the phases, draining whoever is on the field and refilling the rest.
   const en={1:E0,2:E0,3:E0,4:E0,5:E0},low=[];

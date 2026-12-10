@@ -5,7 +5,7 @@ A one-page cheat sheet and planner for MapleStory's Legion Champion Raid with 5 
 ## Using it
 
 - **Cheat sheet:** one row per stage, one card per phase. The big number is the champ on the field; the list underneath is what to press, in order, with "then swap to" between champs. Press **Start** when the raid begins, then hover the mouse over the page and scroll: each wheel notch moves one stage. Arrow keys work too.
-- **Planner:** a timeline of every champ's field time and skill uses. It checks each skill against its cooldown (Mini and Burst share a timer), each champ's field time, and each champ's energy going into the bosses. Change the seconds per phase to match your runs and the checks update.
+- **Planner:** a timeline of every champ's field time and skill uses. It checks each skill against its cooldown (Mini and Burst share a timer), keeps Ascent out of Burst windows (it ignores damage multipliers), and checks each champ's field time, and each champ's energy going into the bosses. Change the seconds per phase to match your runs and the checks update.
 - **Your champs:** rank your champs 1 to 5 (in-game list order) from strongest to weakest, and the plan gives the hardest bosses to your strongest.
 - **4 champs (70k tech):** the older 4-champion rotation, for comparison.
 
