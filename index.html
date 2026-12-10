@@ -150,7 +150,7 @@ input[type=range]{width:100%;accent-color:var(--c2);height:44px}
 const CD={O:360,A:180,B:120,M:60};
 const NAME={O:"Origin",A:"Ascent",B:"Burst",M:"Mini"};
 const EL=[["Poison","var(--poison)"],["Ice","var(--ice)"],["Fire","var(--fire)"]];
-const NOTE={4:"4 rests after this",22:"1 rests for stage 6",20:"4 runs out here; its Origin keeps going",23:"Big burst 1",25:"Big burst 2: 3 uses its last seconds, its Origin keeps going, 1 stays in the whole fight"};
+const NOTE={4:"4 rests after this",22:"1 rests for stage 6",20:"4's Origin keeps going after it runs out",23:"Big burst 1",25:"Big burst 2: 3's Origin keeps going after it runs out. 1 stays in the whole fight"};
 // Every stage opens its bosses on the left; stages that start with a boss go Left, Mid, Right.
 const SIDE={25:"Left",27:"Mid",29:"Right",1:"Left",3:"Right",5:"Left",7:"Mid",9:"Right",11:"Left",13:"Mid",15:"Left",17:"Mid",19:"Right",21:"Left",23:"Right"};
 const DEF=[17,19,19,26,44,50];
@@ -162,8 +162,8 @@ const NEW=[
  [["B","{2} Origin + {2} Burst and DPS",[[2,1]],"2O 2B"],["H","{3} Mini + Hunt",[[3,1]],"3M"],["B","{5} Origin + {5} Burst and DPS",[[5,1]],"5O 5B"],["H","{2} Ascent + Hunt",[[2,1]],"2A"],["B","{5} Ascent and DPS",[[5,1]],"5A"]],
  [["H","{3} Origin + {3} Ascent, Hunt",[[3,1]],"3O 3A"],["B","{3} Burst, switch to {5}: DPS",[[3,.2],[5,.8]],"3B"],["H","{4} Burst + Hunt",[[4,1]],"4B"],["B","{2} Burst and DPS",[[2,1]],"2B"],["H","{1} Origin, then {4} hunts until it runs out",[[1,.25],[4,.75]],"1O"]],
  [["B","{1} Burst and DPS",[[1,1]],"1B"],["H","{3} Hunt",[[3,1]],""],["B","{5} Mini and DPS",[[5,1]],"5M"],["H","{5} Ascent + Hunt",[[5,1]],"5A"],["B","{2} Burst, switch to {3}: Burst and DPS",[[2,.2],[3,.8]],"2B 3B"]],
- [["H","{4} Origin, then Hunt until it runs out, then {3}",[[4,.75],[3,.25]],"4O"],["B","{1} Ascent and DPS",[[1,1]],"1A"],["H","{5} Hunt, then {3}: Ascent + Hunt. {1} rests for stage 6.",[[5,.6],[3,.4]],"3A"],["B","{5} Origin + Burst, switch to {2}: Origin + Burst and DPS",[[5,.15],[2,.85]],"5O 5B 2O 2B"],["H","{2} Ascent + Hunt",[[2,1]],"2A"]],
- [["B","{3} Origin + {3} Burst and runs out, switch to {1}: Origin + Burst and DPS the whole fight",[[3,.15],[1,.85]],"3O 3B 1O 1B"],["H","Anyone with time left",[],""],["B","Anyone with time left",[],""],["H","Anyone with time left",[],""],["B","Anyone with time left",[],""]]
+ [["H","{4} Origin, then Hunt until it runs out, then {3}",[[4,.75,"until it runs out"],[3,.25]],"4O"],["B","{1} Ascent and DPS",[[1,1]],"1A"],["H","{5} Hunt, then {3}: Ascent + Hunt. {1} rests for stage 6.",[[5,.6],[3,.4]],"3A"],["B","{5} Origin + Burst, switch to {2}: Origin + Burst and DPS",[[5,.15],[2,.85]],"5O 5B 2O 2B"],["H","{2} Ascent + Hunt",[[2,1]],"2A"]],
+ [["B","{3} Origin + {3} Burst and runs out, switch to {1}: Origin + Burst and DPS the whole fight",[[3,.15,"as it runs out"],[1,.85]],"3O 3B 1O 1B"],["H","Anyone with time left",[],""],["B","Anyone with time left",[],""],["H","Anyone with time left",[],""],["B","Anyone with time left",[],""]]
 ];
 const OLD=[
  [["H","{1} Ascent + {2} Ascent"],["B","Left: {3} Mini"],["H","{3} Origin"],["B","Right: {3} Use Burst Buffs and DPS"],["H","{3} Ascent"]],
@@ -241,9 +241,9 @@ function drawSheet(){
       for(const u of sk){if(!by.has(u[0]))by.set(u[0],[]);by.get(u[0]).push(NAME[u[1]])}
       // One line per champ in the order they go in, with "then swap to" between them.
       const act=p[0]==="H"?"Hunt":"DPS";
-      const list=p[2].length>1||sk.length?p[2].map(([c,sh],k)=>{const v=by.get(String(c))||[],end=k===p[2].length-1||sh>=.3;
+      const list=p[2].length>1||sk.length?p[2].map(([c,sh,extra],k)=>{const v=by.get(String(c))||[],end=k===p[2].length-1||sh>=.3;
         const t=end?(v.length?`${v.join(" + ")}, then ${act}`:act):(v.length?v.join(" + "):act);
-        return`<li>${chip(c)}<span>${t}</span></li>`}).join('<li class="then">then swap to</li>'):"";
+        return`<li>${chip(c)}<span>${t}${extra?` ${extra}`:""}</span></li>`}).join('<li class="then">then swap to</li>'):"";
       const note=NOTE[si*5+pi];
       const i=si*5+pi;
       return`<div class="cell ${p[0]}" data-i="${i}" style="--el:${el[1]}"><div class="kind2">${p[0]==="H"?"Hunt":`Boss${SIDE[si*5+pi]?` <b class="side">${SIDE[si*5+pi]}</b>`:""}`}</div><div class="who">${who.map(c=>face(R2S[c],"big")).join('<span class="arr">→</span>')}</div>${!who.length?`<p class="plain free">Anyone with time left</p>`:list?`<ul class="sk">${list}</ul>`:`<p class="plain">${p[0]==="H"?"Just hunt":"Just DPS"}</p>`}${note?`<p class="nt">${note}</p>`:""}</div>`}).join("")+`</div>`}).join("");
